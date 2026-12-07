@@ -476,6 +476,14 @@ main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
       const r = await fetch('admin.json?t=' + Date.now(), { cache: 'no-store' });
       if (r.ok) cfg = await r.json();
     } catch {}
+    // сайт пересобирается ~1 минуту после сохранения — тогда смотрим настройку прямо в репозитории
+    const host = location.hostname;
+    if (!cfg && host.endsWith('.github.io')) {
+      try {
+        const r = await fetch(`https://api.github.com/repos/${host.split('.')[0]}/${host}/contents/admin.json?t=${Date.now()}`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+        if (r.ok) cfg = await r.json();
+      } catch {}
+    }
     if (cfg) { show('s-login'); $('#l-pass').focus(); }
     else openSetup(true);
   };
