@@ -668,6 +668,18 @@ footer{border-top:1px solid var(--line);padding:28px clamp(16px,4vw,48px);displa
   fill($('#m3'), ['Улики','Фото с концертов','Almaty Central Stand Up Club','Да, это всё я','Без фотошопа (почти)']);
   $('#yr').textContent = new Date().getFullYear();
 
+  // секретный вход в админку: 5 быстрых нажатий на логотип или набрать «admin» на клавиатуре
+  let taps = 0, tapT, typed = '';
+  $('.logo').addEventListener('click', () => {
+    taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500);
+    if (taps >= 5) location.href = 'admin.html';
+  });
+  addEventListener('keydown', e => {
+    if (e.target.closest?.('input,textarea') || !e.key || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === 'admin') location.href = 'admin.html';
+  });
+
   // меню на телефоне
   const menu = $('#menu');
   $('#burger').onclick = () => menu.classList.toggle('open');
