@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Админка — Темирлан</title>
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505; --bg2:#0e0e10; --bg3:#17171a; --fg:#f4f1ea; --dim:#8a8790;
+  --red:#ff1f3d; --violet:#a32cff; --acid:#d4ff00; --line:rgba(255,255,255,.12);
+  --display:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+a{color:var(--acid)}
+img{display:block;max-width:100%}
+[hidden]{display:none!important}
+h1{font:900 clamp(26px,5vw,40px)/1 var(--display);text-transform:uppercase;letter-spacing:-.03em}
+h1 span{color:var(--red)}
+h2{font:900 20px/1.1 var(--display);text-transform:uppercase;margin-bottom:14px}
+.dim{color:var(--dim)}
+.small{font-size:14px}
+
+/* экраны входа и настройки */
+.center{min-height:100svh;display:grid;place-items:center;padding:24px 16px}
+.box{width:min(100%,440px);background:var(--bg2);border:2px solid var(--line);border-radius:24px;padding:28px 24px}
+.box.wide{width:min(100%,620px)}
+.box h1{margin-bottom:6px}
+.box>.dim{margin-bottom:22px}
+label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+input[type=text],input[type=password],input[type=url],input[type=date],input[type=time],textarea,select{color-scheme:dark;width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font:16px var(--body);outline:none;transition:border-color .2s}
+input:focus,textarea:focus,select:focus{border-color:var(--red)}
+textarea{min-height:140px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 15px var(--body);padding:14px 22px;border-radius:99px;border:2px solid var(--fg);background:none;color:var(--fg);cursor:pointer;transition:.2s;text-decoration:none}
+.btn.fill{background:var(--red);border-color:var(--red);color:#fff}
+.btn.full{width:100%;margin-top:22px}
+.btn.sm{padding:8px 14px;font-size:13px;border-width:1px}
+.btn.danger{border-color:rgba(255,31,61,.5);color:#ff8a9a}
+.btn.danger:hover{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45;cursor:wait}
+.btn:not(:disabled):hover{transform:translateY(-2px)}
+.err{color:#ff6b7f;font-weight:800;margin-top:14px;min-height:1.5em}
+.link{background:none;border:0;color:var(--dim);font:600 14px var(--body);text-decoration:underline;cursor:pointer;margin-top:16px}
+details{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:8px}
+summary{font-weight:800;cursor:pointer}
+details ol{margin:12px 0 0 20px;font-size:14px;color:#d8d4cc}
+details li{margin-bottom:6px}
+details code{background:var(--bg3);padding:1px 6px;border-radius:6px}
+
+/* сама админка */
+header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px clamp(16px,4vw,40px);background:rgba(5,5,5,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header h1{font-size:20px}
+header .acts{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1100px;margin:0 auto;padding:20px clamp(16px,4vw,40px) 120px}
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{font:800 15px var(--body);color:var(--fg);background:var(--bg2);border:1px solid var(--line);border-radius:99px;padding:11px 20px;cursor:pointer}
+.tabs button.on{background:var(--red);border-color:var(--red);color:#fff}
+.card{background:var(--bg2);border:2px solid var(--line);border-radius:22px;padding:22px;margin-bottom:24px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.pick{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.pick input[type=file]{display:none}
+.previews{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.previews img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.count{font-size:13px;color:var(--dim);text-align:right;margin-top:4px}
+.list-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:8px 0 14px}
+.empty{color:var(--dim);padding:24px;border:2px dashed var(--line);border-radius:18px;text-align:center}
+.plist{display:grid;gap:12px}
+.pi{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:start;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px}
+.pi img,.pi .noimg{width:96px;height:96px;object-fit:cover;border-radius:12px;background:var(--bg3)}
+.pi .noimg{display:grid;place-items:center;font-size:30px}
+.pi time{font:900 11px var(--display);color:var(--red);letter-spacing:.1em;text-transform:uppercase}
+.pi p{font-size:15px;color:#d8d4cc;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px}
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.gi{background:var(--bg2);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.gi img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--bg3)}
+.gi div{padding:10px;display:flex;flex-direction:column;gap:6px;flex:1}
+.gi b{font-size:13px;line-height:1.3;overflow-wrap:anywhere}
+.gi span{font-size:12px;color:var(--dim)}
+.gi .btn{margin-top:auto}
+.chk{display:flex;align-items:center;gap:10px;font-weight:800;margin-top:16px;cursor:pointer}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btns .btn.full{flex:1}
+.cur{display:flex;align-items:center;gap:12px;margin-top:12px;flex-wrap:wrap}
+.cur img{width:84px;height:84px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.ei{display:grid;grid-template-columns:84px 1fr;gap:14px;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:12px}
+.ei.off{opacity:.55}
+.ei img,.ei .noimg{width:84px;height:110px;object-fit:cover;border-radius:12px;background:var(--bg3)}
+.ei .noimg{display:grid;place-items:center;font-size:30px}
+.ei time{font:900 11px var(--display);color:var(--red);letter-spacing:.1em;text-transform:uppercase}
+.ei b{display:block;font-size:17px;line-height:1.25;margin:2px 0;overflow-wrap:anywhere}
+.ei .st{display:inline-block;font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--bg3);margin-top:4px}
+.ei .st.on{background:var(--acid);color:#000}
+.ei .acts2{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.card.editing{border-color:var(--acid)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;width:max-content;max-width:calc(100% - 24px);background:var(--fg);color:var(--bg);font-weight:800;padding:14px 20px;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.toast.ok{background:var(--acid);color:#000}
+.toast.bad{background:var(--red);color:#fff}
+@media (max-width:640px){
+  .row{grid-template-columns:1fr}
+  .box{padding:24px 18px}
+  .card{padding:18px;border-radius:18px}
+  .pi{grid-template-columns:72px 1fr;gap:12px}
+  .pi img,.pi .noimg{width:72px;height:72px}
+  .pi .btn{grid-column:1/-1}
+  .glist{grid-template-columns:repeat(2,1fr);gap:8px}
+  .row3{grid-template-columns:1fr}
+  .ei .acts2 .btn{flex:1}
+  header h1{font-size:17px}
+}
+</style>
+</head>
+<body>
+
+<div class="center" id="s-wait"><p class="dim">Загрузка…</p></div>
+
+<!-- ВХОД -->
+<div class="center" id="s-login" hidden>
+  <form class="box" id="f-login" autocomplete="on">
+    <h1>Админ<span>ка</span></h1>
+    <p class="dim">Вход только для своих.</p>
+    <label for="l-user">Логин</label>
+    <input type="text" id="l-user" value="admin" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+    <label for="l-pass">Пароль</label>
+    <input type="password" id="l-pass" autocomplete="current-password" required>
+    <button class="btn fill full" id="l-btn">Войти</button>
+    <div class="err" id="l-err"></div>
+    <button type="button" class="link" id="to-setup">Забыли пароль? Настроить заново</button>
+  </form>
+</div>
+
+<!-- ПЕРВАЯ НАСТРОЙКА -->
+<div class="center" id="s-setup" hidden>
+  <form class="box wide" id="f-setup" autocomplete="off">
+    <h1>Настрой<span>ка</span></h1>
+    <p class="dim" id="setup-note">Делается один раз. Нужен токен GitHub — это «ключ», которым админка сохраняет изменения на сайт. Токен зашифруется твоим паролем, в открытом виде он нигде храниться не будет.</p>
+    <details>
+      <summary>Как получить токен (5 минут)</summary>
+      <ol>
+        <li>Зайди на GitHub под аккаунтом владельца сайта.</li>
+        <li>Открой <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a>.</li>
+        <li><b>Token name</b> — например <code>admin-sait</code>. <b>Expiration</b> — до года.</li>
+        <li><b>Repository access</b> → <b>Only select repositories</b> → выбери репозиторий сайта.</li>
+        <li><b>Permissions</b> → <b>Repository permissions</b> → <b>Contents</b> → <b>Read and write</b>. Остальное не трогай.</li>
+        <li>Нажми <b>Generate token</b>, скопируй токен (начинается на <code>github_pat_</code>) и вставь ниже.</li>
+      </ol>
+    </details>
+    <label for="s-repo">Репозиторий сайта</label>
+    <input type="text" id="s-repo" placeholder="владелец/репозиторий" autocapitalize="none" spellcheck="false" required>
+    <label for="s-token">Токен GitHub</label>
+    <input type="password" id="s-token" placeholder="github_pat_…" autocomplete="off" spellcheck="false" required>
+    <div class="row">
+      <div><label for="s-user">Логин</label>
+        <input type="text" id="s-user" value="admin" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" required></div>
+      <div><label for="s-pass">Придумай пароль (10+ символов)</label>
+        <input type="password" id="s-pass" autocomplete="new-password" minlength="10" required></div>
+    </div>
+    <label for="s-pass2">Пароль ещё раз</label>
+    <input type="password" id="s-pass2" autocomplete="new-password" minlength="10" required>
+    <button class="btn fill full" id="s-btn">Сохранить и войти</button>
+    <div class="err" id="s-err"></div>
+    <button type="button" class="link" id="to-login" hidden>← Назад ко входу</button>
+  </form>
+</div>
+
+<!-- АДМИНКА -->
+<div id="s-app" hidden>
+  <header>
+    <h1>Админ<span>ка</span></h1>
+    <div class="acts">
+      <a class="btn sm" href="./" target="_blank" rel="noopener">Открыть сайт ↗</a>
+      <button class="btn sm" id="logout">Выйти</button>
+    </div>
+  </header>
+  <main>
+    <div class="tabs">
+      <button class="on" data-tab="posts">📝 Посты</button>
+      <button data-tab="afisha">🎟 Афиша</button>
+      <button data-tab="gallery">📸 Галерея</button>
+    </div>
+
+    <section id="t-posts">
+      <form class="card" id="f-post">
+        <h2>Новый пост</h2>
+        <textarea id="p-text" maxlength="3000" placeholder="Что нового? Анонс концерта, мысль, шутка…"></textarea>
+        <div class="count"><span id="p-count">0</span> / 3000</div>
+        <div class="pick">
+          <label class="btn sm" for="p-file" style="margin:0">📷 Добавить фото</label>
+          <input type="file" id="p-file" accept="image/*">
+          <button type="button" class="btn sm" id="p-clear" hidden>Убрать фото</button>
+        </div>
+        <div class="previews" id="p-prev"></div>
+        <button class="btn fill full act" id="p-btn">Опубликовать</button>
+      </form>
+      <div class="list-head"><h2>Посты на сайте</h2><span class="dim small" id="p-total"></span></div>
+      <div class="plist" id="p-list"></div>
+    </section>
+
+    <section id="t-afisha" hidden>
+      <form class="card" id="f-ev">
+        <h2 id="e-head">Новое событие</h2>
+        <p class="dim small">Концерт, сольник, открытый микрофон — всё, что скоро. Прошедшие события сами пропадают с сайта на следующий день.</p>
+        <label for="e-title">Название *</label>
+        <input type="text" id="e-title" maxlength="120" placeholder="Например: Сольный концерт «Пошлый, но женат»" required>
+        <div class="row">
+          <div><label for="e-date">Дата *</label><input type="date" id="e-date" required></div>
+          <div><label for="e-time">Время</label><input type="time" id="e-time"></div>
+        </div>
+        <div class="row">
+          <div><label for="e-city">Город</label><input type="text" id="e-city" maxlength="60" placeholder="Алматы"></div>
+          <div><label for="e-place">Место</label><input type="text" id="e-place" maxlength="100" placeholder="Almaty Central Stand Up Club"></div>
+        </div>
+        <div class="row">
+          <div><label for="e-price">Цена</label><input type="text" id="e-price" maxlength="60" placeholder="от 5 000 ₸"></div>
+          <div><label for="e-link">Ссылка на билеты</label><input type="text" inputmode="url" autocapitalize="none" spellcheck="false" id="e-link" maxlength="500" placeholder="https://…"></div>
+        </div>
+        <label for="e-note">Описание (необязательно)</label>
+        <textarea id="e-note" maxlength="600" style="min-height:90px" placeholder="18+, новый материал, вход с 19:30…"></textarea>
+        <div class="cur" id="e-cur" hidden></div>
+        <div class="pick">
+          <label class="btn sm" for="e-file" style="margin:0" id="e-filelbl">🖼 Добавить афишу (картинку)</label>
+          <input type="file" id="e-file" accept="image/*">
+          <button type="button" class="btn sm" id="e-clear" hidden>Убрать</button>
+        </div>
+        <div class="previews" id="e-prev"></div>
+        <label class="chk"><input type="checkbox" id="e-on" checked> Показывать на сайте</label>
+        <div class="btns">
+          <button class="btn fill full act" id="e-btn">Добавить в афишу</button>
+          <button type="button" class="btn full" id="e-cancel" hidden>Отмена</button>
+        </div>
+      </form>
+      <div class="list-head"><h2>События</h2><span class="dim small" id="e-total"></span></div>
+      <div class="plist" id="e-list"></div>
+    </section>
+
+    <section id="t-gallery" hidden>
+      <form class="card" id="f-gal">
+        <h2>Добавить фото</h2>
+        <div class="pick" style="margin-top:0">
+          <label class="btn sm" for="g-file" style="margin:0">📷 Выбрать фото</label>
+          <input type="file" id="g-file" accept="image/*" multiple>
+          <span class="dim small" id="g-sel">Можно сразу несколько</span>
+        </div>
+        <div class="previews" id="g-prev"></div>
+        <div class="row">
+          <div><label for="g-cat">Раздел</label>
+            <select id="g-cat">
+              <option value="stage">🎤 Сцена</option>
+              <option value="fest">🤝 Фесты и коллеги</option>
+              <option value="life">🌆 Вне сцены</option>
+            </select></div>
+          <div><label for="g-cap">Подпись (необязательно)</label>
+            <input type="text" id="g-cap" maxlength="80" placeholder="Например: Astana Comedy Fest"></div>
+        </div>
+        <button class="btn fill full act" id="g-btn">Добавить в галерею</button>
+      </form>
+      <div class="list-head"><h2>Фото на сайте</h2><span class="dim small" id="g-total"></span></div>
+      <div class="glist" id="g-list"></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(() => {
+  const $ = s => document.querySelector(s);
+  const ITER = 600000;
+  const CATS = { stage: '🎤 Сцена', fest: '🤝 Фесты и коллеги', life: '🌆 Вне сцены' };
+  // адрес API GitHub; подменить можно только при локальной проверке (localhost)
+  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const API = (LOCAL && new URLSearchParams(location.search).get('api')) || 'https://api.github.com';
+  const SKEY = 'tk-admin';
+
+  let cfg = null;            // admin.json
+  let S = null;              // { token, repo, branch } после входа
+  let data = { posts: [], gallery: [], events: [] };
+  let busy = false;
+
+  /* ---------- мелочи ---------- */
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  const enc = new TextEncoder(), dec = new TextDecoder();
+  const toB64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+  const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  const show = id => ['s-wait', 's-login', 's-setup', 's-app'].forEach(x => $('#' + x).hidden = x !== id);
+  let tt;
+  const toast = (msg, kind = '', ms = 0) => {
+    const t = $('#toast'); clearTimeout(tt);
+    t.textContent = msg; t.className = 'toast ' + kind; t.hidden = false;
+    if (ms) tt = setTimeout(() => t.hidden = true, ms);
+  };
+  const setBusy = b => { busy = b; document.querySelectorAll('.act,.btn.danger').forEach(x => x.disabled = b); };
+  const stamp = () => new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+  const rnd = () => Math.random().toString(36).slice(2, 7);
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const fmtDay = e => new Date(e.date + 'T00:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'short' }) + (e.time ? ', ' + e.time : '');
+  const fmt = d => new Date(d).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+
+  /* ---------- шифрование токена ---------- */
+  // ключ получается из логина и пароля; сам пароль нигде не хранится
+  const deriveKey = async (user, pass, salt, iter) => {
+    const base = await crypto.subtle.importKey('raw', enc.encode(user.trim().toLowerCase() + '\u0000' + pass), 'PBKDF2', false, ['deriveKey']);
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: iter }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+  };
+  const seal = async (token, user, pass, repo, branch) => {
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(user, pass, salt, ITER);
+    const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify({ token })));
+    return { v: 1, repo, branch, kdf: 'PBKDF2-SHA256', iter: ITER, salt: toB64(salt), iv: toB64(iv), data: toB64(ct) };
+  };
+  const unseal = async (c, user, pass) => {
+    const key = await deriveKey(user, pass, fromB64(c.salt), c.iter);
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(c.iv) }, key, fromB64(c.data)); // неверный пароль → ошибка
+    return JSON.parse(dec.decode(pt)).token;
+  };
+
+  /* ---------- GitHub API ---------- */
+  const gh = async (path, { method = 'GET', body, raw, token = S && S.token } = {}) => {
+    const r = await fetch(API + path, {
+      method, cache: 'no-store',
+      headers: { Authorization: 'Bearer ' + token, Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      body: body && JSON.stringify(body)
+    });
+    if (!r.ok) { const e = new Error('GitHub ' + r.status); e.status = r.status; throw e; }
+    return raw ? r.text() : r.json();
+  };
+  const R = () => `/repos/${S.repo}`;
+  const headSha = async () => (await gh(`${R()}/git/ref/heads/${S.branch}`)).object.sha;
+  const readData = async ref => {
+    try { const d = JSON.parse(await gh(`${R()}/contents/data.json?ref=${ref}`, { raw: true })); d.posts ||= []; d.gallery ||= []; d.events ||= []; return d; }
+    catch (e) { if (e.status === 404) return { posts: [], gallery: [], events: [] }; throw e; }
+  };
+
+  // одно действие = один коммит: blobs → tree → commit → сдвиг ветки
+  const commitFiles = async (message, head, add, remove = []) => {
+    const commit = await gh(`${R()}/git/commits/${head}`);
+    const tree = [];
+    for (const f of add) {
+      const b = await gh(`${R()}/git/blobs`, { method: 'POST', body: f.text != null ? { content: f.text, encoding: 'utf-8' } : { content: f.b64, encoding: 'base64' } });
+      tree.push({ path: f.path, mode: '100644', type: 'blob', sha: b.sha });
+    }
+    remove.forEach(path => tree.push({ path, mode: '100644', type: 'blob', sha: null }));
+    const t = await gh(`${R()}/git/trees`, { method: 'POST', body: { base_tree: commit.tree.sha, tree } });
+    const c = await gh(`${R()}/git/commits`, { method: 'POST', body: { message, tree: t.sha, parents: [head] } });
+    await gh(`${R()}/git/refs/heads/${S.branch}`, { method: 'PATCH', body: { sha: c.sha } });
+  };
+
+  // читаем свежий data.json, меняем, коммитим; если кто-то успел сохранить раньше — повторяем
+  const transact = async (message, mutate) => {
+    for (let i = 0; ; i++) {
+      const head = await headSha();
+      const d = await readData(head);
+      let paths = null, html = null;
+      const ctx = {
+        exists: async p => { if (!paths) { const c = await gh(`${R()}/git/commits/${head}`); paths = new Set((await gh(`${R()}/git/trees/${c.tree.sha}?recursive=1`)).tree.map(x => x.path)); } return paths.has(p); },
+        inHtml: async p => { if (html === null) { try { html = await gh(`${R()}/contents/index.html?ref=${head}`, { raw: true }); } catch { html = ''; } } return html.includes(`"${p}"`) || html.includes(`'${p}'`); }
+      };
+      const { add = [], remove = [] } = (await mutate(d, ctx)) || {};
+      add.push({ path: 'data.json', text: JSON.stringify(d, null, 1) + '\n' });
+      try { await commitFiles(message, head, add, remove); data = d; return; }
+      catch (e) { if (e.status === 422 && i < 2) continue; throw e; }
+    }
+  };
+
+  // файл удаляем, только если он больше нигде не используется
+  const unusedFiles = async (d, ctx, files) => {
+    const used = new Set([...d.posts.map(p => p.img), ...d.gallery.map(g => g.src), ...(d.events || []).map(e => e.img)]);
+    const out = [];
+    for (const f of new Set(files.filter(Boolean))) {
+      if (used.has(f) || !(await ctx.exists(f))) continue;
+      if (!f.startsWith('uploads/') && await ctx.inHtml(f)) continue;
+      out.push(f);
+    }
+    return out;
+  };
+
+  const errText = e => {
+    if (e && e.message === 'format') return 'Не получилось открыть фото. Сохрани его как JPG или PNG и попробуй ещё раз.';
+    if (!e || !e.status) return 'Нет связи с GitHub. Проверь интернет и попробуй ещё раз.';
+    if (e.status === 401) return 'Токен GitHub просрочен или отозван. Нажми «Выйти» → «Настроить заново» с новым токеном.';
+    if (e.status === 403) return 'GitHub не дал прав на запись. У токена должно быть Contents: Read and write.';
+    if (e.status === 404) return 'Токен не видит репозиторий сайта. Проверь, что он выбран в настройках токена.';
+    if (e.status === 409 || e.status === 422) return 'Сайт как раз обновлялся. Попробуй ещё раз через пару секунд.';
+    return 'Ошибка GitHub (' + e.status + '). Попробуй ещё раз.';
+  };
+
+  /* ---------- сжатие фото в браузере ---------- */
+  // ≤1600px, JPEG 0.8; при перерисовке на canvas пропадают EXIF и геометки
+  const compress = file => new Promise((res, rej) => {
+    const url = URL.createObjectURL(file), img = new Image();
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('format')); };
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+      const w = Math.round(img.naturalWidth * k), h = Math.round(img.naturalHeight * k);
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const cx = cv.getContext('2d'); cx.fillStyle = '#000'; cx.fillRect(0, 0, w, h); cx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      cv.toBlob(async blob => {
+        if (!blob) return rej(new Error('format'));
+        res({ b64: toB64(await blob.arrayBuffer()), w, h });
+      }, 'image/jpeg', 0.8);
+    };
+    img.src = url;
+  });
+
+  /* ---------- картинки в списках ---------- */
+  // только что загруженное фото может ещё не успеть появиться на сайте — тогда берём его прямо из GitHub
+  window.__imgFallback = img => {
+    if (img.dataset.fb || !S) { img.style.visibility = 'hidden'; return; }
+    img.dataset.fb = 1; img.src = `https://raw.githubusercontent.com/${S.repo}/${S.branch}/${img.getAttribute('data-p')}`;
+  };
+  const imgTag = (p, cls = '') => `<img ${cls} src="${esc(p)}" data-p="${esc(p)}" alt="" loading="lazy" onerror="__imgFallback(this)">`;
+
+  const render = () => {
+    const posts = data.posts.slice().sort((a, b) => new Date(b.date) - new Date(a.date));
+    $('#p-total').textContent = posts.length ? `всего: ${posts.length}` : '';
+    $('#p-list').innerHTML = posts.length ? posts.map(p => `
+      <div class="pi">
+        ${p.img ? imgTag(p.img) : '<div class="noimg">📝</div>'}
+        <div><time>${fmt(p.date)}</time><p>${esc(p.text) || '<span class="dim">(только фото)</span>'}</p></div>
+        <button class="btn sm danger" data-del-post="${esc(p.id)}">Удалить</button>
+      </div>`).join('') : '<div class="empty">Постов пока нет. Напиши первый — он сразу появится на сайте.</div>';
+    const today = ymd(new Date());
+    const evs = data.events.slice().sort((a, b) => {
+      const pa = a.date < today, pb = b.date < today;          // прошедшие — в конец
+      if (pa !== pb) return pa ? 1 : -1;
+      const k = (a.date + (a.time || '')).localeCompare(b.date + (b.time || ''));
+      return pa ? -k : k;
+    });
+    $('#e-total').textContent = evs.length ? `всего: ${evs.length}` : '';
+    $('#e-list').innerHTML = evs.length ? evs.map(e => {
+      const past = e.date < today, on = e.on !== false;
+      const st = past ? '<span class="st">⏱ Прошло — на сайте не видно</span>' : on ? '<span class="st on">● На сайте</span>' : '<span class="st">Скрыто</span>';
+      return `<div class="ei${past || !on ? ' off' : ''}">
+        ${e.img ? imgTag(e.img) : '<div class="noimg">🎟</div>'}
+        <div><time>${fmtDay(e)}</time><b>${esc(e.title)}</b><span class="dim small">${esc([e.city, e.place].filter(Boolean).join(' · '))}</span><br>${st}</div>
+        <div class="acts2">
+          ${past ? '' : `<button class="btn sm act" data-ev-toggle="${esc(e.id)}">${on ? '🙈 Скрыть' : '👁 Показать'}</button>`}
+          <button class="btn sm" data-ev-edit="${esc(e.id)}">✏️ Изменить</button>
+          <button class="btn sm danger" data-ev-del="${esc(e.id)}">Удалить</button>
+        </div>
+      </div>`;
+    }).join('') : '<div class="empty">Событий нет. Добавь ближайший концерт — на сайте появится раздел «Афиша».</div>';
+    $('#g-total').textContent = `всего: ${data.gallery.length}`;
+    $('#g-list').innerHTML = data.gallery.length ? data.gallery.map((g, i) => `
+      <div class="gi">
+        ${imgTag(g.src)}
+        <div><b>${esc(g.cap) || '<span class="dim">без подписи</span>'}</b><span>${CATS[g.cat] || g.cat}</span>
+        <button class="btn sm danger" data-del-gal="${i}" data-src="${esc(g.src)}">Удалить</button></div>
+      </div>`).join('') : '<div class="empty">В галерее пусто.</div>';
+    setBusy(busy);
+  };
+
+  const load = async () => {
+    data = await readData(await headSha());
+    render();
+  };
+
+  /* ---------- вход ---------- */
+  const start = async () => {
+    const saved = sessionStorage.getItem(SKEY);
+    if (saved) {
+      S = JSON.parse(saved); show('s-app');
+      try { await load(); return; }
+      catch (e) { if (e.status === 401) { logout(); return; } toast(errText(e), 'bad'); return; }
+    }
+    try {
+      const r = await fetch('admin.json?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) cfg = await r.json();
+    } catch {}
+    if (cfg) { show('s-login'); $('#l-pass').focus(); }
+    else openSetup(true);
+  };
+
+  $('#f-login').onsubmit = async e => {
+    e.preventDefault();
+    const user = $('#l-user').value, pass = $('#l-pass').value, btn = $('#l-btn');
+    $('#l-err').textContent = ''; btn.disabled = true; btn.textContent = 'Проверяю…';
+    try {
+      let token;
+      try { token = await unseal(cfg, user, pass); }
+      catch { $('#l-err').textContent = 'Неверный логин или пароль'; $('#l-pass').value = ''; $('#l-pass').focus(); return; }
+      S = { token, repo: cfg.repo, branch: cfg.branch || 'main' };
+      try { await headSha(); }
+      catch (err) { S = null; $('#l-err').textContent = err.status === 401 ? 'Пароль верный, но токен GitHub просрочен или отозван. Создай новый токен и нажми «Настроить заново».' : errText(err); return; }
+      sessionStorage.setItem(SKEY, JSON.stringify(S));
+      $('#l-pass').value = '';
+      show('s-app'); await load();
+    } catch (err) { $('#l-err').textContent = errText(err); }
+    finally { btn.disabled = false; btn.textContent = 'Войти'; }
+  };
+
+  const logout = () => { sessionStorage.removeItem(SKEY); S = null; location.reload(); };
+  $('#logout').onclick = logout;
+
+  /* ---------- первая настройка ---------- */
+  const openSetup = first => {
+    const h = location.hostname;
+    if (!$('#s-repo').value) $('#s-repo').value = cfg?.repo || (h.endsWith('.github.io') ? `${h.split('.')[0]}/${h}` : '');
+    $('#setup-note').textContent = first
+      ? 'Админка ещё не настроена. Это делается один раз. Нужен токен GitHub — «ключ», которым админка сохраняет изменения на сайт. Он зашифруется твоим паролем, в открытом виде нигде храниться не будет.'
+      : 'Если забыл пароль: создай новый токен (старый удали на GitHub) и придумай новые логин и пароль. Старые перестанут работать.';
+    $('#to-login').hidden = !cfg;
+    show('s-setup');
+  };
+  $('#to-setup').onclick = () => openSetup(false);
+  $('#to-login').onclick = () => show('s-login');
+
+  $('#f-setup').onsubmit = async e => {
+    e.preventDefault();
+    const err = $('#s-err'), btn = $('#s-btn');
+    const repoIn = $('#s-repo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
+    const token = $('#s-token').value.trim(), user = $('#s-user').value.trim(), pass = $('#s-pass').value;
+    err.textContent = '';
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repoIn)) return err.textContent = 'Репозиторий пишется так: владелец/название';
+    if (user.length < 3) return err.textContent = 'Логин — минимум 3 символа';
+    if (pass.length < 10) return err.textContent = 'Пароль — минимум 10 символов (файл с зашифрованным токеном виден всем, поэтому пароль должен быть длинным)';
+    if (pass !== $('#s-pass2').value) return err.textContent = 'Пароли не совпадают';
+    btn.disabled = true; btn.textContent = 'Проверяю токен…';
+    try {
+      let info;
+      try { info = await gh(`/repos/${repoIn}`, { token }); }
+      catch (x) { throw x.status === 401 ? Object.assign(new Error(), { msg: 'Токен неверный или просрочен. Скопируй его ещё раз.' }) : x; }
+      S = { token, repo: info.full_name, branch: info.default_branch || 'main' };
+      btn.textContent = 'Шифрую и сохраняю…';
+      const sealed = await seal(token, user, pass, S.repo, S.branch);
+      await commitFiles('Настройка админки', await headSha(), [{ path: 'admin.json', text: JSON.stringify(sealed, null, 1) + '\n' }]);
+      cfg = sealed;
+      sessionStorage.setItem(SKEY, JSON.stringify(S));
+      ['#s-token', '#s-pass', '#s-pass2'].forEach(s => $(s).value = '');
+      show('s-app'); await load();
+      toast('Готово! Админка настроена. Дальше входи по логину и паролю.', 'ok', 6000);
+    } catch (x) { S = null; err.textContent = x.msg || errText(x); }
+    finally { btn.disabled = false; btn.textContent = 'Сохранить и войти'; }
+  };
+
+  /* ---------- вкладки ---------- */
+  document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    ['posts', 'afisha', 'gallery'].forEach(t => $('#t-' + t).hidden = b.dataset.tab !== t);
+  });
+
+  // общий запуск действия: блокируем кнопки, показываем статус
+  const run = async (label, fn) => {
+    if (busy) return false;
+    setBusy(true); toast(label);
+    try { await fn(); render(); toast('Сохранено! Сайт обновится примерно через минуту.', 'ok', 6000); return true; }
+    catch (e) { toast(errText(e), 'bad', 9000); return false; }
+    finally { setBusy(false); }
+  };
+
+  const previews = (files, box) => {
+    box.querySelectorAll('img').forEach(i => URL.revokeObjectURL(i.src));
+    box.innerHTML = [...files].map(f => `<img src="${URL.createObjectURL(f)}" alt="">`).join('');
+  };
+
+  /* ---------- посты ---------- */
+  const pText = $('#p-text'), pFile = $('#p-file');
+  pText.oninput = () => $('#p-count').textContent = pText.value.length;
+  pFile.onchange = () => { previews(pFile.files, $('#p-prev')); $('#p-clear').hidden = !pFile.files.length; };
+  $('#p-clear').onclick = () => { pFile.value = ''; pFile.onchange(); };
+
+  $('#f-post').onsubmit = async e => {
+    e.preventDefault();
+    const text = pText.value.trim(), file = pFile.files[0];
+    if (!text && !file) return toast('Напиши текст или добавь фото', 'bad', 4000);
+    const ok = await run('Сохраняю пост…', async () => {
+      let img = null;
+      if (file) { toast('Сжимаю фото…'); img = await compress(file); img.path = `uploads/post-${stamp()}-${rnd()}.jpg`; toast('Сохраняю пост…'); }
+      const post = { id: 'p' + stamp() + rnd(), date: new Date().toISOString(), text };
+      if (img) Object.assign(post, { img: img.path, w: img.w, h: img.h });
+      await transact('Новый пост', d => { d.posts.unshift(post); return { add: img ? [{ path: img.path, b64: img.b64 }] : [] }; });
+    });
+    if (ok) { pText.value = ''; pText.oninput(); pFile.value = ''; pFile.onchange(); }
+  };
+
+  $('#p-list').onclick = e => {
+    const b = e.target.closest('[data-del-post]'); if (!b || busy) return;
+    if (!confirm('Удалить этот пост с сайта?')) return;
+    const id = b.dataset.delPost;
+    run('Удаляю пост…', () => transact('Удалён пост', async (d, ctx) => {
+      const p = d.posts.find(x => x.id === id);
+      d.posts = d.posts.filter(x => x.id !== id);
+      return { remove: await unusedFiles(d, ctx, [p && p.img]) };
+    }));
+  };
+
+  /* ---------- афиша ---------- */
+  const eF = { title: $('#e-title'), date: $('#e-date'), time: $('#e-time'), city: $('#e-city'), place: $('#e-place'), price: $('#e-price'), link: $('#e-link'), note: $('#e-note') };
+  const eFile = $('#e-file');
+  let editId = null, dropImg = false;
+  eFile.onchange = () => { previews(eFile.files, $('#e-prev')); $('#e-clear').hidden = !eFile.files.length; };
+  $('#e-clear').onclick = () => { eFile.value = ''; eFile.onchange(); };
+  const resetEv = () => {
+    editId = null; dropImg = false;
+    Object.values(eF).forEach(i => i.value = ''); $('#e-on').checked = true;
+    eFile.value = ''; eFile.onchange();
+    $('#e-cur').hidden = true; $('#e-cur').innerHTML = '';
+    $('#e-head').textContent = 'Новое событие'; $('#e-btn').textContent = 'Добавить в афишу';
+    $('#e-filelbl').textContent = '🖼 Добавить афишу (картинку)';
+    $('#e-cancel').hidden = true; $('#f-ev').classList.remove('editing');
+  };
+  $('#e-cancel').onclick = resetEv;
+  const curImg = e => {
+    const c = $('#e-cur');
+    c.hidden = !e.img || dropImg;
+    c.innerHTML = e.img ? `${imgTag(e.img)}<span class="dim small">Текущая афиша</span><button type="button" class="btn sm" id="e-drop">Убрать афишу</button>` : '';
+    if (e.img) $('#e-drop').onclick = () => { dropImg = true; c.hidden = true; };
+  };
+
+  $('#f-ev').onsubmit = async ev => {
+    ev.preventDefault();
+    const v = Object.fromEntries(Object.entries(eF).map(([k, i]) => [k, i.value.trim()]));
+    if (!v.title || !v.date) return toast('Нужны название и дата', 'bad', 4000);
+    if (v.link && !/^https?:\/\//i.test(v.link)) v.link = 'https://' + v.link;
+    const on = $('#e-on').checked, file = eFile.files[0], id = editId, drop = dropImg;
+    const ok = await run(id ? 'Сохраняю изменения…' : 'Добавляю в афишу…', async () => {
+      let img = null;
+      if (file) { toast('Сжимаю афишу…'); img = await compress(file); img.path = `uploads/afisha-${stamp()}-${rnd()}.jpg`; toast('Сохраняю…'); }
+      await transact(id ? `Афиша: изменено «${v.title}»` : `Афиша: ${v.title}`, async (d, ctx) => {
+        let e = id && d.events.find(x => x.id === id);
+        if (id && !e) throw Object.assign(new Error(), { status: 404 });
+        const old = e && e.img;
+        if (!e) { e = { id: 'e' + stamp() + rnd() }; d.events.push(e); }
+        Object.assign(e, v, { on });
+        Object.keys(v).forEach(k => { if (!v[k]) delete e[k]; });
+        if (img) Object.assign(e, { img: img.path, w: img.w, h: img.h });
+        else if (drop) { delete e.img; delete e.w; delete e.h; }
+        return { add: img ? [{ path: img.path, b64: img.b64 }] : [], remove: old && old !== e.img ? await unusedFiles(d, ctx, [old]) : [] };
+      });
+    });
+    if (ok) resetEv();
+  };
+
+  $('#e-list').onclick = e => {
+    const t = e.target.closest('[data-ev-toggle],[data-ev-edit],[data-ev-del]'); if (!t || busy) return;
+    if (t.dataset.evEdit) {
+      const x = data.events.find(y => y.id === t.dataset.evEdit); if (!x) return;
+      resetEv(); editId = x.id;
+      Object.entries(eF).forEach(([k, i]) => i.value = x[k] || '');
+      $('#e-on').checked = x.on !== false;
+      curImg(x);
+      $('#e-head').textContent = 'Изменить событие'; $('#e-btn').textContent = 'Сохранить изменения';
+      $('#e-filelbl').textContent = x.img ? '🖼 Заменить афишу' : '🖼 Добавить афишу (картинку)';
+      $('#e-cancel').hidden = false; $('#f-ev').classList.add('editing');
+      $('#f-ev').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (t.dataset.evToggle) {
+      const id = t.dataset.evToggle;
+      return run('Сохраняю…', () => transact('Афиша: показ включён/выключен', d => {
+        const x = d.events.find(y => y.id === id); if (x) x.on = x.on === false;
+      }));
+    }
+    if (!confirm('Удалить это событие насовсем? (Если нужно только спрятать — нажми «Скрыть».)')) return;
+    const id = t.dataset.evDel;
+    if (editId === id) resetEv();
+    run('Удаляю событие…', () => transact('Афиша: удалено событие', async (d, ctx) => {
+      const x = d.events.find(y => y.id === id);
+      d.events = d.events.filter(y => y.id !== id);
+      return { remove: await unusedFiles(d, ctx, [x && x.img]) };
+    }));
+  };
+
+  /* ---------- галерея ---------- */
+  const gFile = $('#g-file');
+  gFile.onchange = () => {
+    previews(gFile.files, $('#g-prev'));
+    $('#g-sel').textContent = gFile.files.length ? `Выбрано: ${gFile.files.length}` : 'Можно сразу несколько';
+  };
+
+  $('#f-gal').onsubmit = async e => {
+    e.preventDefault();
+    const files = [...gFile.files], cat = $('#g-cat').value, cap = $('#g-cap').value.trim();
+    if (!files.length) return toast('Сначала выбери фото', 'bad', 4000);
+    const ok = await run('Сжимаю фото…', async () => {
+      const items = [], add = [];
+      for (const [i, f] of files.entries()) {
+        toast(`Сжимаю фото ${i + 1} из ${files.length}…`);
+        const img = await compress(f), path = `uploads/gal-${stamp()}-${rnd()}.jpg`;
+        add.push({ path, b64: img.b64 });
+        items.push({ src: path, w: img.w, h: img.h, cat, cap, alt: cap ? `Темирлан: ${cap}` : 'Фото Темирлана' });
+      }
+      toast('Сохраняю на сайт…');
+      await transact(files.length > 1 ? `Фото в галерею: ${files.length}` : 'Фото в галерею', d => { d.gallery.unshift(...items); return { add }; });
+    });
+    if (ok) { gFile.value = ''; gFile.onchange(); $('#g-cap').value = ''; }
+  };
+
+  $('#g-list').onclick = e => {
+    const b = e.target.closest('[data-del-gal]'); if (!b || busy) return;
+    if (!confirm('Удалить это фото из галереи?')) return;
+    const src = b.dataset.src;
+    run('Удаляю фото…', () => transact('Удалено фото из галереи', async (d, ctx) => {
+      const i = d.gallery.findIndex(g => g.src === src);
+      if (i >= 0) d.gallery.splice(i, 1);
+      return { remove: await unusedFiles(d, ctx, [src]) };
+    }));
+  };
+
+  if (!window.crypto || !crypto.subtle) { document.body.innerHTML = '<p style="padding:24px">Админка работает только по https. Открой её по адресу сайта.</p>'; return; }
+  start();
+})();
+</script>
+</body>
+</html>

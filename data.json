@@ -1,0 +1,125 @@
+{
+ "posts": [],
+ "gallery": [
+  {
+   "src": "stage-astana.jpg",
+   "w": 933,
+   "h": 1400,
+   "cat": "stage",
+   "cap": "Astana Comedy Fest",
+   "alt": "Темирлан на сцене Astana Comedy Fest"
+  },
+  {
+   "src": "stage-award.jpg",
+   "w": 1280,
+   "h": 854,
+   "cat": "stage",
+   "cap": "🏆 Stand Up Semey",
+   "alt": "Темирлан со статуэткой на сцене Stand Up Semey"
+  },
+  {
+   "src": "fest-alem-crew.jpg",
+   "w": 1280,
+   "h": 960,
+   "cat": "fest",
+   "cap": "Älem Comedy Fest",
+   "alt": "Комики на Älem Comedy Fest"
+  },
+  {
+   "src": "life-neon.jpg",
+   "w": 853,
+   "h": 1280,
+   "cat": "life",
+   "cap": "Вечерний режим",
+   "alt": "Портрет Темирлана на фоне неоновых вывесок"
+  },
+  {
+   "src": "stage-central.jpg",
+   "w": 1080,
+   "h": 1350,
+   "cat": "stage",
+   "cap": "Almaty Central Stand Up Club",
+   "alt": "Темирлан в Almaty Central Stand Up Club"
+  },
+  {
+   "src": "stage-duo.jpg",
+   "w": 1280,
+   "h": 854,
+   "cat": "stage",
+   "cap": "Stand Up Semey",
+   "alt": "Темирлан с коллегой на сцене Stand Up Semey"
+  },
+  {
+   "src": "fest-alem-1.jpg",
+   "w": 1050,
+   "h": 1400,
+   "cat": "fest",
+   "cap": "Älem Comedy Fest",
+   "alt": "Темирлан с коллегой на Älem Comedy Fest"
+  },
+  {
+   "src": "life-road.jpg",
+   "w": 960,
+   "h": 1280,
+   "cat": "life",
+   "cap": "Еду на гастроли (почти)",
+   "alt": "Темирлан у дороги на фоне поля подсолнухов"
+  },
+  {
+   "src": "stage-host.jpg",
+   "w": 1280,
+   "h": 854,
+   "cat": "stage",
+   "cap": "Ведущий вечера",
+   "alt": "Темирлан ведёт вечер Stand Up Semey"
+  },
+  {
+   "src": "with-comic-2.jpg",
+   "w": 960,
+   "h": 1280,
+   "cat": "fest",
+   "cap": "Свои люди",
+   "alt": "Темирлан с коллегой-комиком"
+  },
+  {
+   "src": "fest.jpg",
+   "w": 1600,
+   "h": 1067,
+   "cat": "stage",
+   "cap": "Astana Comedy Fest",
+   "alt": "Темирлан с микрофоном на Astana Comedy Fest"
+  },
+  {
+   "src": "fest-alem-2.jpg",
+   "w": 787,
+   "h": 1400,
+   "cat": "fest",
+   "cap": "Älem Comedy Fest",
+   "alt": "Темирлан с коллегой на Älem Comedy Fest"
+  },
+  {
+   "src": "life-portrait.jpg",
+   "w": 933,
+   "h": 1400,
+   "cat": "life",
+   "cap": "Серьёзное лицо (редкость)",
+   "alt": "Портрет Темирлана"
+  },
+  {
+   "src": "with-comic-1.jpg",
+   "w": 720,
+   "h": 1280,
+   "cat": "fest",
+   "cap": "Свои люди",
+   "alt": "Темирлан с коллегой-комиком на улице"
+  },
+  {
+   "src": "bar.jpg",
+   "w": 1600,
+   "h": 1066,
+   "cat": "life",
+   "cap": "Охрана",
+   "alt": "Темирлан в баре, руки скрещены"
+  }
+ ]
+}
