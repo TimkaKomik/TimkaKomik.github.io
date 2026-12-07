@@ -1,0 +1,10 @@
+{
+ "v": 1,
+ "repo": "TimkaKomik/TimkaKomik.github.io",
+ "branch": "main",
+ "kdf": "PBKDF2-SHA256",
+ "iter": 600000,
+ "salt": "PLnT3s/C/6u3kBKPyTjDsA==",
+ "iv": "Y0KL6kMsXejxG/67",
+ "data": "KY7MjlD1n8krzpWwqFkzIYDVJWgML2h4gMkTKNWEM0qfcIZ3jw7qPAJQOGV1wLX8WmgU38XPMXohhKPhUnnARVVGirepLDdg6HWA2XQnZgMUwELUYHP1pCc21wJobd5mtSY31HKLAJPhoo5kTfPFuWjEsZueJpuN3g=="
+}
